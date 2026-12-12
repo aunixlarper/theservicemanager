@@ -8,6 +8,6 @@
 
 ---
 
-## About `theservicemanager`
+## Welcome to the PKGBUILD branch for `theservicemanager`
 
-**theservicemanager** is a lightweight, LuaJIT-powered `service manager` for SysVinit built for classic BSD experience system management.
+Here you will find PKGBUILDs for `theservicemanager` and `SysVinit on Arch`.
