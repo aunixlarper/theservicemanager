@@ -1,0 +1,23 @@
+pkgname=theservicemanager
+pkgver=1.0.0.r30.5bdc4f3
+pkgrel=1
+pkgdesc="Lightweight LuaJIT service manager for SysVinit"
+arch=('any')
+url="https://github.com/aunixlarper/theservicemanager"
+license=('GPL2')
+depends=('luajit' 'sysvinit-arch' 'util-linux')
+makedepends=('git' 'make')
+backup=('etc/sm.conf')
+install=theservicemanager.install
+source=("git+https://github.com/aunixlarper/theservicemanager")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/theservicemanager"
+    printf "1.0.0.r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+    cd "$srcdir/theservicemanager"
+    make DESTDIR="$pkgdir" PREFIX=/usr install
+}

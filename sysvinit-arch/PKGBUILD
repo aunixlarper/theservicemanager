@@ -1,0 +1,32 @@
+pkgname=sysvinit-arch
+pkgver=3.18.r8.ga847a51
+pkgrel=1
+pkgdesc="Classic System V init (PID 1) for Arch/Artix Linux"
+arch=('x86_64')
+url="https://codeberg.org/thejessesmith/sysvinit"
+license=('GPL2')
+depends=('glibc')
+makedepends=('git' 'gcc' 'make')
+provides=('init' 'sysvinit' 'systemd-sysvcompat')
+conflicts=('systemd-sysvcompat' 'dinit' 'dinit-init' 'openrc' 'openrc-init' 'runit' 'runit-init' 's6' 's6-base' 's6-rc' 's6-linux-init')
+source=("git+https://codeberg.org/thejessesmith/sysvinit")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/sysvinit"
+    git describe --long --tags 2>/dev/null | sed 's/\([^-]*-g\)/r\1/;s/-/./g' || printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd "$srcdir/sysvinit/src"
+    make
+}
+
+package() {
+    cd "$srcdir/sysvinit/src"
+    install -d "$pkgdir/usr/bin"
+    install -m 755 init halt shutdown runlevel killall5 fstab-decode bootlogd "$pkgdir/usr/bin/"
+    ln -sf halt "$pkgdir/usr/bin/reboot"
+    ln -sf halt "$pkgdir/usr/bin/poweroff"
+    ln -sf init "$pkgdir/usr/bin/telinit"
+}
