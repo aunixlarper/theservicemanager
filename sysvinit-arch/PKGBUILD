@@ -1,3 +1,4 @@
+backup=('etc/inittab')
 pkgname=sysvinit-arch
 pkgver=3.18.r8.ga847a51
 pkgrel=1
@@ -24,9 +25,12 @@ build() {
 
 package() {
     cd "$srcdir/sysvinit/src"
-    install -d "$pkgdir/usr/bin"
+    install -d "$pkgdir/usr/bin" "$pkgdir/etc"
     install -m 755 init halt shutdown runlevel killall5 fstab-decode bootlogd "$pkgdir/usr/bin/"
     ln -sf halt "$pkgdir/usr/bin/reboot"
     ln -sf halt "$pkgdir/usr/bin/poweroff"
     ln -sf init "$pkgdir/usr/bin/telinit"
+
+    touch "$pkgdir/etc/inittab"
+    chmod 644 "$pkgdir/etc/inittab"
 }
