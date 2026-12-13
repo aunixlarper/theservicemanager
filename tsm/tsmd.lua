@@ -202,7 +202,7 @@ local function stop_all_and_unmount()
         end
     end
     ffi.C.sync()
-    os.execute("/bin/umount -a -r >/dev/null 2>&1")
+    os.execute("/bin/sync && /bin/umount -a -r >/dev/null 2>&1")
     log("All services stopped and filesystems synced.")
     ffi.C.unlink(CTL_FIFO)
     os.exit(0)
@@ -225,22 +225,31 @@ local function early_mount()
 end
 
 local function start_udev()
-    ffi.C.mount("cgroup2", "/sys/fs/cgroup", "cgroup2", MS_NOSUID + MS_NOEXEC + MS_NODEV, nil)
-    if is_executable("/usr/bin/udevd") then
-        log("Starting udevd...")
-        local udev_svc = { name = "udevd", path = "/usr/bin/udevd", args = {}, runtype = "daemon" }
-        services_by_name["udevd"] = udev_svc
-        spawn_service(udev_svc)
-
-        local tries = 0
-        while ffi.C.access("/run/udev/control", 0) ~= 0 and tries < 200 do
-            ffi.C.usleep(10000)
-            tries = tries + 1
-        end
-
-        os.execute("/usr/bin/udevadm trigger --action=add --type=subsystems >/dev/null 2>&1")
-        os.execute("/usr/bin/udevadm trigger --action=add --type=devices >/dev/null 2>&1")
-        os.execute("/usr/bin/udevadm settle >/dev/null 2>&1")
+    if not is_executable("/sbin/udevd") then
+        log("Warning: /sbin/udevd not found, skipping udev.")
+        return
+    end
+    local pid = ffi.C.fork()
+    if pid == 0 then
+        local argv = ffi.new("char*[2]")
+        argv[0] = ffi.cast("char*", "/sbin/udevd")
+        argv[1] = nil
+        ffi.C.execve("/sbin/udevd", argv, ffi.C.environ)
+        ffi.C._exit(127)
+    elseif pid > 0 then
+        services_by_name["udevd"] = {
+            name = "udevd",
+            cmd_part = "/sbin/udevd",
+            argv = {"/sbin/udevd"},
+            runtype = "daemon",
+            enabled = true,
+            pid = pid,
+            status = "running"
+        }
+        table.insert(service_order, "udevd")
+        os.execute("/sbin/udevadm trigger --type=subsystems --action=add >/dev/null 2>&1")
+        os.execute("/sbin/udevadm trigger --type=devices --action=add >/dev/null 2>&1")
+        os.execute("/sbin/udevadm settle --timeout=5 >/dev/null 2>&1")
     end
 end
 
