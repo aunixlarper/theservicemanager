@@ -17,5 +17,5 @@ install-inittab:
 	@if [ -f $(DESTDIR)/etc/inittab ]; then \
 		cp $(DESTDIR)/etc/inittab $(DESTDIR)/etc/inittab.bak; \
 	fi
-	printf "id:2:initdefault:\n\nsi::sysinit:$(PREFIX)/bin/tsm sysinit\n\nl0:0:wait:$(PREFIX)/bin/tsm stop-all\nl0s:0:wait:/sbin/poweroff -f\n\nl6:6:wait:$(PREFIX)/bin/tsm stop-all\nl6s:6:wait:/sbin/reboot -f\n\nc1:2345:respawn:/sbin/agetty --noclear 38400 tty1 linux\nc2:2345:respawn:/sbin/agetty 38400 tty2 linux\n" > $(DESTDIR)/etc/inittab
+	printf "id:2:initdefault:\n\nsi::sysinit:/usr/bin/tsm sysinit\n\nsu:1S:wait:/sbin/sulogin\n\nl0:0:wait:/usr/bin/tsm stop-all\nl0s:0:wait:/sbin/poweroff -f\n\nl6:6:wait:/usr/bin/tsm stop-all\nl6s:6:wait:/sbin/reboot -f\n\nc1:2345:respawn:/sbin/agetty --noclear 38400 tty1 linux\nc2:2345:respawn:/sbin/agetty 38400 tty2 linux\n" > /etc/inittab
 	chmod 644 $(DESTDIR)/etc/inittab
