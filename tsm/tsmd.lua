@@ -233,7 +233,7 @@ local function start_udev()
         spawn_service(udev_svc)
 
         local tries = 0
-        while ffi.C.access("/run/udev/control", 0) ~= 0 and tries < 50 do
+        while ffi.C.access("/run/udev/control", 0) ~= 0 and tries < 200 do
             ffi.C.usleep(10000)
             tries = tries + 1
         end
